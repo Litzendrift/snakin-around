@@ -6,6 +6,8 @@ function love.load()
     MapStartX, MapStartY = 0, 0
 
     local function resetGame()
+        GameRunning = false
+
         Map = {}
 
         for x = 0, WindowTileWidth - 1 do
@@ -69,7 +71,9 @@ function love.load()
         x = TileSize * 2,
         y = WindowHeight / 2 - TileSize / 2,
         color = {204 / 255, 209 / 255, 206 / 255},
+        secondaryColor = {219 / 255, 221 / 255, 220 / 255},
         direction = "right",
+        speed = 3
     }
 
 end
@@ -77,20 +81,27 @@ end
 local function getRotationFromDirection(direction)
     if direction == "up" then
         return 0
-    end
-    if direction == "left" then
+    elseif direction == "left" then
         return 270
-    end
-    if direction == "down" then
+    elseif direction == "down" then
         return 180
-    end
-    if direction == "right" then
+    elseif direction == "right" then
         return 90
     end
 end
 
 function love.update()
-
+    if GameRunning then
+        if Snake.direction == "up" then
+            Snake.y = Snake.y - Snake.speed
+        elseif Snake.direction == "left" then
+            Snake.x = Snake.x - Snake.speed
+        elseif Snake.direction == "down" then
+            Snake.y = Snake.y + Snake.speed
+        elseif Snake.direction == "right" then
+            Snake.x = Snake.x + Snake.speed
+        end
+    end
 end
 
 function love.draw()
@@ -118,5 +129,19 @@ end
 function love.keypressed(key, scancode, isrepeat)
     if key == "escape" then
         love.event.quit()
+    end
+
+    if key == "w" then
+        GameRunning = true
+        Snake.direction = "up"
+    elseif key == "a" then
+        GameRunning = true
+        Snake.direction = "left"
+    elseif key == "s" then
+        GameRunning = true
+        Snake.direction = "down"
+    elseif key == "d" then
+        GameRunning = true
+        Snake.direction = "right"
     end
 end
