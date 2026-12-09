@@ -17,7 +17,8 @@ function love.load()
                 local tile = {
                     tileX = x,
                     tileY = y,
-                    type = "lightGrass"
+                    type = "lightGrass",
+                    entity = false,
                 }
                 tile.x = (tile.tileX) * TileSize + MapStartX
                 tile.y = (tile.tileY) * TileSize + MapStartY
@@ -67,6 +68,17 @@ function love.load()
         }
     }
 
+    EntityType = {
+        apple = {
+            draw = function(x, y)
+                
+                love.graphics.setColor({252 / 255, 68 / 255, 95 / 255})
+                love.graphics.circle("fill", x, y, 15, 6)
+
+            end
+        }
+    }
+
     Snake = {
         x = TileSize * 2,
         y = WindowHeight / 2 - TileSize / 2,
@@ -90,6 +102,29 @@ local function getRotationFromDirection(direction)
     end
 end
 
+local function spawnApple()
+    local emptyTiles = {}
+    for x = 0, WindowTileWidth - 1 do
+        for y = 0, WindowTileHeight - 1 do
+            local tile = Map[x][y]
+
+            if tile.entity == false then
+                table.insert(emptyTiles, tile)
+            end
+
+        end
+    end
+
+    if #emptyTiles == 0 then
+        return
+    end
+
+    local randomTileIndex = math.random(0, #emptyTiles)
+    local randomTile = emptyTiles[randomTileIndex]
+    
+    randomTile.entity = "apple"
+end
+
 function love.update()
     if GameRunning then
         if Snake.direction == "up" then
@@ -111,6 +146,11 @@ function love.draw()
             local tileType = TileType[tile.type]
             love.graphics.setColor(tileType.color)
             love.graphics.rectangle("fill", tile.x, tile.y, TileSize, TileSize)
+
+            if tile.entity then
+                print("got entity")
+                EntityType[tile.entity].draw(tile.x + TileSize / 2, tile.y + TileSize / 2)
+            end
         end
     end
 
