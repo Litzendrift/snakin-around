@@ -41,7 +41,6 @@ function love.load()
             secondType = "darkGrass"
             firstType = "lightGrass"
         end
-        
     end
 
     TileType = {
@@ -53,6 +52,28 @@ function love.load()
         }
     }
 
+    Snake = {
+        x = TileSize * 2,
+        y = WindowHeight / 2 - TileSize / 2,
+        color = {204 / 255, 209 / 255, 206 / 255},
+        direction = "right",
+    }
+
+end
+
+local function getRotationFromDirection(direction)
+    if direction == "up" then
+        return 0
+    end
+    if direction == "left" then
+        return 270
+    end
+    if direction == "down" then
+        return 180
+    end
+    if direction == "right" then
+        return 90
+    end
 end
 
 function love.update()
@@ -68,6 +89,17 @@ function love.draw()
             love.graphics.rectangle("fill", tile.x, tile.y, TileSize, TileSize)
         end
     end
+
+    love.graphics.setColor(Snake.color)
+    love.graphics.rectangle("fill", Snake.x, Snake.y, TileSize, TileSize)
+    love.graphics.push()
+    love.graphics.translate(Snake.x + TileSize / 2, Snake.y + TileSize / 2)
+    love.graphics.rotate(math.rad(getRotationFromDirection(Snake.direction)))
+    love.graphics.translate(-(Snake.x + TileSize / 2), -(Snake.y + TileSize / 2))
+    love.graphics.setColor({0, 0, 0, 1})
+    love.graphics.rectangle("fill", Snake.x + 10, Snake.y + 10, 10, 10)
+    love.graphics.rectangle("fill", Snake.x + 24, Snake.y + 10, 10, 10)
+    love.graphics.pop()
 end
 
 function love.keypressed(key, scancode, isrepeat)
