@@ -5,8 +5,11 @@ function love.load()
     TileSize = 40
     MapStartX, MapStartY = 0, 0
 
-    local function resetGame()
+    function ResetGame()
         GameRunning = false
+
+        ThereIsAnApple = false
+        AppleTile = false
 
         Map = {}
 
@@ -52,11 +55,14 @@ function love.load()
             x = TileSize * 2,
             y = WindowHeight / 2 - TileSize / 2,
             color = {204 / 255, 209 / 255, 206 / 255},
+            secondaryColor = {219 / 255, 221 / 255, 220 / 255},
             direction = "right",
+            speed = 3
         }
+
     end
 
-    resetGame()
+    ResetGame()
 
 
     TileType = {
@@ -71,21 +77,14 @@ function love.load()
     EntityType = {
         apple = {
             draw = function(x, y)
-                
+
                 love.graphics.setColor({252 / 255, 68 / 255, 95 / 255})
                 love.graphics.circle("fill", x, y, 15, 6)
+                love.graphics.setColor({252 / 255, 132 / 255, 68 / 255})
+                love.graphics.rectangle("fill", x, y - 15 - 3, 3, 6)
 
             end
         }
-    }
-
-    Snake = {
-        x = TileSize * 2,
-        y = WindowHeight / 2 - TileSize / 2,
-        color = {204 / 255, 209 / 255, 206 / 255},
-        secondaryColor = {219 / 255, 221 / 255, 220 / 255},
-        direction = "right",
-        speed = 3
     }
 
 end
@@ -123,10 +122,20 @@ local function spawnApple()
     local randomTile = emptyTiles[randomTileIndex]
     
     randomTile.entity = "apple"
+
+    AppleTile = randomTile
+end
+
+local function eatApple()
+    ThereIsAnApple = false
+    AppleTile.entity = false
 end
 
 function love.update()
     if GameRunning then
+        local snakeCenterX = Snake.x + TileSize / 2
+        local SnakeCenterY = Snake.y + TileSize / 2
+
         if Snake.direction == "up" then
             Snake.y = Snake.y - Snake.speed
         elseif Snake.direction == "left" then
@@ -135,6 +144,27 @@ function love.update()
             Snake.y = Snake.y + Snake.speed
         elseif Snake.direction == "right" then
             Snake.x = Snake.x + Snake.speed
+        end
+
+        if (not ((0 < Snake.x) and (Snake.x < WindowWidth)))
+        or (not ((0 < Snake.y) and (Snake.y < WindowWidth)))
+        or (not ((0 < Snake.x + TileSize) and (Snake.x + TileSize < WindowWidth)))
+        or (not ((0 < Snake.y + TileSize) and (Snake.y + TileSize < WindowWidth)))then
+            print("snake has died!")
+            ResetGame()
+            return
+        end
+
+        if ThereIsAnApple then
+            if (((AppleTile.x <= Snake.x and (Snake.x <= AppleTile.x + TileSize)))
+            and ((AppleTile.y <= Snake.y and (Snake.y <= AppleTile.y + TileSize)))) or 
+            (((AppleTile.x <= Snake.x + TileSize) and (Snake.x + TileSize <= AppleTile.x + TileSize)) and ((AppleTile.y <= Snake.y + TileSize) and (Snake.y + TileSize <= AppleTile.y + TileSize))) then
+                print("snake eat apple")
+                eatApple()
+            end
+        elseif not ThereIsAnApple then
+            spawnApple()
+            ThereIsAnApple = true
         end
     end
 end
@@ -148,7 +178,6 @@ function love.draw()
             love.graphics.rectangle("fill", tile.x, tile.y, TileSize, TileSize)
 
             if tile.entity then
-                print("got entity")
                 EntityType[tile.entity].draw(tile.x + TileSize / 2, tile.y + TileSize / 2)
             end
         end
