@@ -5,43 +5,56 @@ function love.load()
     TileSize = 40
     MapStartX, MapStartY = 0, 0
 
-    Map = {}
+    local function resetGame()
+        Map = {}
 
-    for x = 0, WindowTileWidth - 1 do
-        Map[x] = {}
+        for x = 0, WindowTileWidth - 1 do
+            Map[x] = {}
 
-        for y = 0, WindowTileHeight - 1 do
-            local tile = {
-                tileX = x,
-                tileY = y,
-                type = "lightGrass"
-            }
-            tile.x = (tile.tileX) * TileSize + MapStartX
-            tile.y = (tile.tileY) * TileSize + MapStartY
-            
-            Map[x][y] = tile
-        end
-    end
-
-    local firstType = "lightGrass"
-    local secondType = "darkGrass"
-    for x = 0, WindowTileWidth - 1 do
-        for y = 0, WindowTileHeight - 1 do
-            local tile = Map[x][y]
-            tile.type = firstType
-
-            if (y % 2 == 0) then
-                tile.type = secondType
+            for y = 0, WindowTileHeight - 1 do
+                local tile = {
+                    tileX = x,
+                    tileY = y,
+                    type = "lightGrass"
+                }
+                tile.x = (tile.tileX) * TileSize + MapStartX
+                tile.y = (tile.tileY) * TileSize + MapStartY
+                
+                Map[x][y] = tile
             end
         end
-        if firstType == "lightGrass" then
-            secondType = "lightGrass"
-            firstType = "darkGrass"
-        elseif firstType == "darkGrass" then
-            secondType = "darkGrass"
-            firstType = "lightGrass"
+
+        local firstType = "lightGrass"
+        local secondType = "darkGrass"
+        for x = 0, WindowTileWidth - 1 do
+            for y = 0, WindowTileHeight - 1 do
+                local tile = Map[x][y]
+                tile.type = firstType
+
+                if (y % 2 == 0) then
+                    tile.type = secondType
+                end
+            end
+            if firstType == "lightGrass" then
+                secondType = "lightGrass"
+                firstType = "darkGrass"
+            elseif firstType == "darkGrass" then
+                secondType = "darkGrass"
+                firstType = "lightGrass"
+            end
         end
+
+
+        Snake = {
+            x = TileSize * 2,
+            y = WindowHeight / 2 - TileSize / 2,
+            color = {204 / 255, 209 / 255, 206 / 255},
+            direction = "right",
+        }
     end
+
+    resetGame()
+
 
     TileType = {
         lightGrass = {
