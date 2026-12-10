@@ -57,7 +57,8 @@ function love.load()
             color = {204 / 255, 209 / 255, 206 / 255},
             secondaryColor = {219 / 255, 221 / 255, 220 / 255},
             direction = "right",
-            speed = 3
+            speed = 3,
+            body = {},
         }
 
     end
@@ -126,16 +127,21 @@ local function spawnApple()
     AppleTile = randomTile
 end
 
+local function increaseSnakeLength()
+    local bodyPart = {x = Snake.x, y = Snake.y}
+
+    table.insert(Snake.body, bodyPart)
+end
+
 local function eatApple()
     ThereIsAnApple = false
     AppleTile.entity = false
+    
+    increaseSnakeLength()
 end
 
 function love.update()
     if GameRunning then
-        local snakeCenterX = Snake.x + TileSize / 2
-        local SnakeCenterY = Snake.y + TileSize / 2
-
         if Snake.direction == "up" then
             Snake.y = Snake.y - Snake.speed
         elseif Snake.direction == "left" then
@@ -145,6 +151,34 @@ function love.update()
         elseif Snake.direction == "right" then
             Snake.x = Snake.x + Snake.speed
         end
+
+        for i = 1, #Snake.body do
+            if #Snake.body == 0 then
+                break
+            end
+
+            local bodyPart = Snake.body[i]
+            if not bodyPart then
+                break
+            end
+
+            print("i am running")
+
+            if Snake.direction == "up" then
+                bodyPart.y = Snake.y + TileSize - Snake.speed
+                bodyPart.x = Snake.x
+            elseif Snake.direction == "left" then
+                bodyPart.x = Snake.x + TileSize - Snake.speed
+                bodyPart.y = Snake.y
+            elseif Snake.direction == "down" then
+                bodyPart.y = Snake.y - TileSize + Snake.speed
+                bodyPart.x = Snake.x
+            elseif Snake.direction == "right" then
+                bodyPart.x = Snake.x - TileSize + Snake.speed
+                bodyPart.y = Snake.y
+            end
+        end
+        
 
         if (not ((0 < Snake.x) and (Snake.x < WindowWidth)))
         or (not ((0 < Snake.y) and (Snake.y < WindowWidth)))
@@ -185,6 +219,7 @@ function love.draw()
 
     love.graphics.setColor(Snake.color)
     love.graphics.rectangle("fill", Snake.x, Snake.y, TileSize, TileSize)
+
     love.graphics.push()
     love.graphics.translate(Snake.x + TileSize / 2, Snake.y + TileSize / 2)
     love.graphics.rotate(math.rad(getRotationFromDirection(Snake.direction)))
@@ -193,6 +228,11 @@ function love.draw()
     love.graphics.rectangle("fill", Snake.x + 10, Snake.y + 10, 10, 10)
     love.graphics.rectangle("fill", Snake.x + 24, Snake.y + 10, 10, 10)
     love.graphics.pop()
+
+    love.graphics.setColor(Snake.color)
+    if (Snake.body[1]) then
+        love.graphics.rectangle("fill", Snake.body[1].x, Snake.body[1].y, TileSize, TileSize)
+    end
 end
 
 function love.keypressed(key, scancode, isrepeat)
