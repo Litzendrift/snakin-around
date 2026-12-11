@@ -11,6 +11,8 @@ function love.load()
         ThereIsAnApple = false
         AppleTile = false
 
+        Score = 0
+
         Map = {}
 
         for x = 0, WindowTileWidth - 1 do
@@ -136,6 +138,8 @@ end
 local function eatApple()
     ThereIsAnApple = false
     AppleTile.entity = false
+
+    Score = Score + 1
     
     increaseSnakeLength()
 end
@@ -233,6 +237,9 @@ function love.draw()
     if (Snake.body[1]) then
         love.graphics.rectangle("fill", Snake.body[1].x, Snake.body[1].y, TileSize, TileSize)
     end
+
+    love.graphics.setColor({1, 1, 1, 1})
+    love.graphics.print("score: " .. Score, 0, 0)
 end
 
 function love.keypressed(key, scancode, isrepeat)
