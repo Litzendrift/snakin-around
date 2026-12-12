@@ -90,6 +90,8 @@ function love.load()
         }
     }
 
+    MunchingSoundEffect = love.audio.newSource("/sounds/munching_food.wav", "static")
+
 end
 
 local function getRotationFromDirection(direction)
@@ -140,6 +142,8 @@ local function eatApple()
     AppleTile.entity = false
 
     Score = Score + 1
+
+    MunchingSoundEffect:play()
     
     increaseSnakeLength()
 end
@@ -165,8 +169,6 @@ function love.update()
             if not bodyPart then
                 break
             end
-
-            print("i am running")
 
             if Snake.direction == "up" then
                 bodyPart.y = Snake.y + TileSize - Snake.speed
@@ -195,8 +197,10 @@ function love.update()
 
         if ThereIsAnApple then
             if (((AppleTile.x <= Snake.x and (Snake.x <= AppleTile.x + TileSize)))
-            and ((AppleTile.y <= Snake.y and (Snake.y <= AppleTile.y + TileSize)))) or 
-            (((AppleTile.x <= Snake.x + TileSize) and (Snake.x + TileSize <= AppleTile.x + TileSize)) and ((AppleTile.y <= Snake.y + TileSize) and (Snake.y + TileSize <= AppleTile.y + TileSize))) then
+            and ((AppleTile.y <= Snake.y and (Snake.y <= AppleTile.y + TileSize)))) 
+            or 
+            (((AppleTile.x <= Snake.x + TileSize) and (Snake.x + TileSize <= AppleTile.x + TileSize)) 
+            and ((AppleTile.y <= Snake.y + TileSize) and (Snake.y + TileSize <= AppleTile.y + TileSize))) then
                 print("snake eat apple")
                 eatApple()
             end
