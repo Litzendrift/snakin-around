@@ -170,7 +170,6 @@ local function eatApple()
 end
 
 local function updateBodyPart(bodyPartIndex)
-
     local bodyPart = Snake.body[bodyPartIndex]
 
     local ahead
