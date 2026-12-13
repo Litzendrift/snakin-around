@@ -1,8 +1,10 @@
 function love.load()
-    WindowWidth, WindowHeight = 600, 600
-    WindowTileWidth, WindowTileHeight = 15, 15
+    Timer = require('libraries.timer')
 
-    TileSize = 40
+    WindowWidth, WindowHeight = 600, 600
+    WindowTileWidth, WindowTileHeight = 30, 30
+
+    TileSize = 20
     MapStartX, MapStartY = 0, 0
 
     function ResetGame()
@@ -55,11 +57,10 @@ function love.load()
 
         Snake = {
             x = TileSize * 2,
-            y = WindowHeight / 2 - TileSize / 2,
+            y = math.floor(WindowHeight / 2),
             color = {204 / 255, 209 / 255, 206 / 255},
             secondaryColor = {219 / 255, 221 / 255, 220 / 255},
             direction = "right",
-            speed = 3,
             body = {},
         }
 
@@ -82,9 +83,7 @@ function love.load()
             draw = function(x, y)
 
                 love.graphics.setColor({252 / 255, 68 / 255, 95 / 255})
-                love.graphics.circle("fill", x, y, 15, 6)
-                love.graphics.setColor({252 / 255, 132 / 255, 68 / 255})
-                love.graphics.rectangle("fill", x, y - 15 - 3, 3, 6)
+                love.graphics.rectangle("fill", x, y, TileSize, TileSize)
 
             end
         }
@@ -132,8 +131,30 @@ local function spawnApple()
 end
 
 local function increaseSnakeLength()
-    local bodyPart = {x = Snake.x, y = Snake.y}
+    local bodyPart = {x = Snake.y, y = Snake.y}
 
+    local ahead
+
+    if Snake.body[#Snake.body] then
+        ahead = Snake.body[#Snake.body]
+    elseif #Snake.body == 0 then
+        ahead = Snake
+    end
+
+    if ahead then
+        bodyPart = {x = ahead.x, y = ahead.y}
+
+        if ahead.direction == "up" then
+            bodyPart.y = ahead.y + TileSize
+        elseif ahead.direction == "left" then
+            bodyPart.x = ahead.x + TileSize
+        elseif ahead.direction == "down" then
+            bodyPart.y = ahead.y - TileSize
+        elseif ahead.direction == "right" then
+            bodyPart.x = ahead.x - TileSize
+        end
+    end
+    
     table.insert(Snake.body, bodyPart)
 end
 
@@ -148,59 +169,153 @@ local function eatApple()
     increaseSnakeLength()
 end
 
-function love.update()
-    if GameRunning then
+local function updateBodyPart(bodyPartIndex, dt)
+
+    local bodyPart = Snake.body[bodyPartIndex]
+
+    if Snake.body[bodyPartIndex - 1] then
+        local bodyPartAhead = Snake.body[bodyPartIndex - 1]
+
+        bodyPart.direction = bodyPartAhead.direction
+
+        if bodyPartAhead.direction == "up" then
+            bodyPart.y = bodyPartAhead.y + TileSize
+            bodyPart.x = bodyPartAhead.x 
+        elseif bodyPartAhead.direction == "left" then
+            bodyPart.x = bodyPartAhead.x + TileSize
+            bodyPart.y = bodyPartAhead.y
+        elseif bodyPartAhead.direction == "down" then
+            bodyPart.y = bodyPartAhead.y - TileSize
+            bodyPart.x = bodyPartAhead.x
+        elseif bodyPartAhead.direction == "right" then
+            bodyPart.x = bodyPartAhead.x - TileSize
+            bodyPart.y = bodyPartAhead.y
+        end
+
+        if (bodyPart.x < bodyPartAhead.x) then
+            bodyPart.x = bodyPart.x + TileSize
+        elseif bodyPart.x > bodyPartAhead.x then
+            bodyPart.x = bodyPart.x - TileSize
+        end
+
+        if bodyPart.y < bodyPartAhead.y then
+            bodyPart.y = bodyPart.y + TileSize
+        elseif bodyPart.y > bodyPartAhead.y then
+            bodyPart.y = bodyPart.y - TileSize
+        end
+
+    else
+        bodyPart.direction = Snake.direction
+
         if Snake.direction == "up" then
-            Snake.y = Snake.y - Snake.speed
+            bodyPart.y = Snake.y + TileSize
+            bodyPart.x = Snake.x
         elseif Snake.direction == "left" then
-            Snake.x = Snake.x - Snake.speed
+            bodyPart.x = Snake.x + TileSize
+            bodyPart.y = Snake.y
         elseif Snake.direction == "down" then
-            Snake.y = Snake.y + Snake.speed
+            bodyPart.y = Snake.y - TileSize
+            bodyPart.x = Snake.x
         elseif Snake.direction == "right" then
-            Snake.x = Snake.x + Snake.speed
+            bodyPart.x = Snake.x - TileSize
+            bodyPart.y = Snake.y
         end
 
-        for i = 1, #Snake.body do
-            if #Snake.body == 0 then
-                break
-            end
+        if bodyPart.x < Snake.x then
+            bodyPart.x = bodyPart.x + TileSize
+        elseif bodyPart.x > Snake.x then
+            bodyPart.x = bodyPart.x - TileSize
+        end
 
-            local bodyPart = Snake.body[i]
-            if not bodyPart then
-                break
-            end
+        if bodyPart.y < Snake.y then
+            bodyPart.y = bodyPart.y + TileSize
+        elseif bodyPart.y > Snake.y then
+            bodyPart.y = bodyPart.y - TileSize
+        end
+    end
 
+end
+
+local accTime = 0
+
+function love.update(dt)
+    Timer.update(dt)
+
+    local function checkDie(isX, newCoord)
+        if (isX) then
+            if (newCoord > WindowWidth or newCoord < 0) then
+                print("snake has died!")
+                ResetGame()
+            end
+        elseif (not isX) then
+            if (newCoord > WindowHeight or newCoord < 0) then
+                print("snake has died!")
+                ResetGame()
+            end
+        end
+    end
+
+    if GameRunning then
+        if accTime >= 0.1 then
+            accTime = 0
             if Snake.direction == "up" then
-                bodyPart.y = Snake.y + TileSize - Snake.speed
-                bodyPart.x = Snake.x
+                checkDie(false, Snake.y - TileSize)
+                Snake.y = Snake.y - TileSize
             elseif Snake.direction == "left" then
-                bodyPart.x = Snake.x + TileSize - Snake.speed
-                bodyPart.y = Snake.y
+                checkDie(true, Snake.x - TileSize)
+                Snake.x = Snake.x - TileSize
             elseif Snake.direction == "down" then
-                bodyPart.y = Snake.y - TileSize + Snake.speed
-                bodyPart.x = Snake.x
+                checkDie(false, Snake.y + TileSize)
+                Snake.y = Snake.y + TileSize
             elseif Snake.direction == "right" then
-                bodyPart.x = Snake.x - TileSize + Snake.speed
-                bodyPart.y = Snake.y
+                checkDie(true, Snake.x + TileSize)
+                Snake.x = Snake.x + TileSize
             end
-        end
-        
 
-        if (not ((0 < Snake.x) and (Snake.x < WindowWidth)))
-        or (not ((0 < Snake.y) and (Snake.y < WindowWidth)))
-        or (not ((0 < Snake.x + TileSize) and (Snake.x + TileSize < WindowWidth)))
-        or (not ((0 < Snake.y + TileSize) and (Snake.y + TileSize < WindowWidth)))then
-            print("snake has died!")
-            ResetGame()
-            return
+            for i = #Snake.body, 1, -1 do
+                if #Snake.body == 0 then
+                    break
+                end
+                
+                local bodyPartInFront = false
+                if Snake.body[i - 1] then
+                    bodyPartInFront = Snake.body[i - 1]
+                end
+
+                local bodyPart = Snake.body[i]
+
+                -- there should be slight delay before allowing for the direction change
+                if not bodyPartInFront then
+                    if Snake.direction == "up" then
+                        bodyPart.direction = "up"
+                        bodyPart.y = Snake.y + TileSize
+                        bodyPart.x = Snake.x
+                    elseif Snake.direction == "left" then
+                        bodyPart.direction = "left"
+                        bodyPart.x = Snake.x + TileSize
+                        bodyPart.y = Snake.y
+                    elseif Snake.direction == "down" then
+                        bodyPart.direction = "down"
+                        bodyPart.y = Snake.y - TileSize
+                        bodyPart.x = Snake.x
+                    elseif Snake.direction == "right" then
+                        bodyPart.direction = "right"
+                        bodyPart.x = Snake.x - TileSize
+                        bodyPart.y = Snake.y
+                    end
+
+                else
+                    -- bodypart should follow the bodypartinfront
+                    updateBodyPart(i, dt)
+
+                end
+            end
+        else
+            accTime = accTime + dt
         end
 
         if ThereIsAnApple then
-            if (((AppleTile.x <= Snake.x and (Snake.x <= AppleTile.x + TileSize)))
-            and ((AppleTile.y <= Snake.y and (Snake.y <= AppleTile.y + TileSize)))) 
-            or 
-            (((AppleTile.x <= Snake.x + TileSize) and (Snake.x + TileSize <= AppleTile.x + TileSize)) 
-            and ((AppleTile.y <= Snake.y + TileSize) and (Snake.y + TileSize <= AppleTile.y + TileSize))) then
+            if (AppleTile.x == Snake.x) and (AppleTile.y == Snake.y) then
                 print("snake eat apple")
                 eatApple()
             end
@@ -220,7 +335,7 @@ function love.draw()
             love.graphics.rectangle("fill", tile.x, tile.y, TileSize, TileSize)
 
             if tile.entity then
-                EntityType[tile.entity].draw(tile.x + TileSize / 2, tile.y + TileSize / 2)
+                EntityType[tile.entity].draw(tile.x, tile.y)
             end
         end
     end
@@ -233,13 +348,16 @@ function love.draw()
     love.graphics.rotate(math.rad(getRotationFromDirection(Snake.direction)))
     love.graphics.translate(-(Snake.x + TileSize / 2), -(Snake.y + TileSize / 2))
     love.graphics.setColor({0, 0, 0, 1})
-    love.graphics.rectangle("fill", Snake.x + 10, Snake.y + 10, 10, 10)
-    love.graphics.rectangle("fill", Snake.x + 24, Snake.y + 10, 10, 10)
+    love.graphics.rectangle("fill", Snake.x + 4, Snake.y + 3, 5, 5)
+    love.graphics.rectangle("fill", Snake.x + 11, Snake.y + 3, 5, 5)
     love.graphics.pop()
 
     love.graphics.setColor(Snake.color)
-    if (Snake.body[1]) then
-        love.graphics.rectangle("fill", Snake.body[1].x, Snake.body[1].y, TileSize, TileSize)
+    if Snake.body[1] then
+        for i = 1, #Snake.body do
+            local bodyPart = Snake.body[i]
+            love.graphics.rectangle("fill", bodyPart.x, bodyPart.y, TileSize, TileSize)
+        end
     end
 
     love.graphics.setColor({1, 1, 1, 1})
