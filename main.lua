@@ -169,67 +169,28 @@ local function eatApple()
     increaseSnakeLength()
 end
 
-local function updateBodyPart(bodyPartIndex, dt)
+local function updateBodyPart(bodyPartIndex)
 
     local bodyPart = Snake.body[bodyPartIndex]
 
+    local ahead
+
     if Snake.body[bodyPartIndex - 1] then
-        local bodyPartAhead = Snake.body[bodyPartIndex - 1]
-
-        bodyPart.direction = bodyPartAhead.direction
-
-        if bodyPartAhead.direction == "up" then
-            bodyPart.y = bodyPartAhead.y + TileSize
-            bodyPart.x = bodyPartAhead.x 
-        elseif bodyPartAhead.direction == "left" then
-            bodyPart.x = bodyPartAhead.x + TileSize
-            bodyPart.y = bodyPartAhead.y
-        elseif bodyPartAhead.direction == "down" then
-            bodyPart.y = bodyPartAhead.y - TileSize
-            bodyPart.x = bodyPartAhead.x
-        elseif bodyPartAhead.direction == "right" then
-            bodyPart.x = bodyPartAhead.x - TileSize
-            bodyPart.y = bodyPartAhead.y
-        end
-
-        if (bodyPart.x < bodyPartAhead.x) then
-            bodyPart.x = bodyPart.x + TileSize
-        elseif bodyPart.x > bodyPartAhead.x then
-            bodyPart.x = bodyPart.x - TileSize
-        end
-
-        if bodyPart.y < bodyPartAhead.y then
-            bodyPart.y = bodyPart.y + TileSize
-        elseif bodyPart.y > bodyPartAhead.y then
-            bodyPart.y = bodyPart.y - TileSize
-        end
-
+        ahead = Snake.body[bodyPartIndex - 1]
     else
-        bodyPart.direction = Snake.direction
+        ahead = Snake
+    end
 
-        if Snake.direction == "up" then
-            bodyPart.y = Snake.y + TileSize
-            bodyPart.x = Snake.x
-        elseif Snake.direction == "left" then
-            bodyPart.x = Snake.x + TileSize
-            bodyPart.y = Snake.y
-        elseif Snake.direction == "down" then
-            bodyPart.y = Snake.y - TileSize
-            bodyPart.x = Snake.x
-        elseif Snake.direction == "right" then
-            bodyPart.x = Snake.x - TileSize
-            bodyPart.y = Snake.y
-        end
-
-        if bodyPart.x < Snake.x then
+    if ahead then
+        if (bodyPart.x < ahead.x) then
             bodyPart.x = bodyPart.x + TileSize
-        elseif bodyPart.x > Snake.x then
+        elseif bodyPart.x > ahead.x then
             bodyPart.x = bodyPart.x - TileSize
         end
 
-        if bodyPart.y < Snake.y then
+        if (bodyPart.y < ahead.y) then
             bodyPart.y = bodyPart.y + TileSize
-        elseif bodyPart.y > Snake.y then
+        elseif (bodyPart.y > ahead.y) then
             bodyPart.y = bodyPart.y - TileSize
         end
     end
@@ -284,29 +245,23 @@ function love.update(dt)
 
                 local bodyPart = Snake.body[i]
 
-                -- there should be slight delay before allowing for the direction change
                 if not bodyPartInFront then
                     if Snake.direction == "up" then
-                        bodyPart.direction = "up"
                         bodyPart.y = Snake.y + TileSize
                         bodyPart.x = Snake.x
                     elseif Snake.direction == "left" then
-                        bodyPart.direction = "left"
                         bodyPart.x = Snake.x + TileSize
                         bodyPart.y = Snake.y
                     elseif Snake.direction == "down" then
-                        bodyPart.direction = "down"
                         bodyPart.y = Snake.y - TileSize
                         bodyPart.x = Snake.x
                     elseif Snake.direction == "right" then
-                        bodyPart.direction = "right"
                         bodyPart.x = Snake.x - TileSize
                         bodyPart.y = Snake.y
                     end
 
                 else
-                    -- bodypart should follow the bodypartinfront
-                    updateBodyPart(i, dt)
+                    updateBodyPart(i)
 
                 end
             end
